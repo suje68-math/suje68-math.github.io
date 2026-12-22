@@ -151,7 +151,7 @@ const CONFIG = {
   classTime: "매주 화요일 19:00 ~ 22:00",
   place: "",                         // 강의실 (비워 두면 표시 안 함)
   // 구글 시트 ID: 비워 두면 아래 샘플 데이터를 씁니다.
-  sheetId: "",
+  sheetId: "114Mw_sEWiSgr6Tt3S6abo4SnHxl5X2ZB4OtziLIk-m0",
   // 수행 체크 구글폼 주소와, '주차' 질문의 미리 채우기 항목 번호(entry.숫자)
   checkForm: "https://forms.google.com/",
   checkWeekEntry: "",
@@ -214,7 +214,7 @@ function parseCSV(t){
   return rows;
 }
 async function sheet(name){
-  const u = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(CONFIG.sheetId)}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}`;
+  const u = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(CONFIG.sheetId)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`;
   const r = await fetch(u); if (!r.ok) throw new Error(name);
   const rows = parseCSV(await r.text()); const h = (rows.shift()||[]).map(s=>s.trim());
   return rows.filter(r=>r.some(c=>c.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||"").trim()])));
@@ -250,7 +250,7 @@ function render(D, fromSheet){
 
   // 학습계획
   const done = Math.max(cur, 0);
-  $("plan-h").textContent = `주차별 학습계획 · ${weeks.length}주 중 ${cur+1}주차 진행 중`;
+  $("plan-h").textContent = `주차별 학습계획 · ${weeks.length}주 중 ${nowW?.주차 ?? cur+1}주차 진행 중`;
   if (cur < 0) $("plan-h").textContent = `주차별 학습계획 · 전체 ${weeks.length}주`;
   $("prog").innerHTML = weeks.map((w,i)=>`<i class="${i<cur?"done":i===cur?"now":""}"></i>`).join("");
   $("plan-rows").innerHTML = weeks.map((w,i)=>{
@@ -291,7 +291,13 @@ function render(D, fromSheet){
 (async () => {
   if (CONFIG.sheetId){
     try { const [weeks,notices,files] = await Promise.all(["주차","공지","자료"].map(sheet)); render({weeks,notices,files}, true); return; }
-    catch(e){ console.warn("시트를 불러오지 못해 샘플을 표시합니다", e); }
+    catch(e){
+      console.warn("시트를 불러오지 못했습니다", e);
+      render({weeks:[],notices:[],files:[]}, true);
+      $("t-title").textContent = "내용을 불러오지 못했습니다";
+      $("t-desc").textContent = "잠시 후 새로고침해 주세요. 계속 안 되면 단톡방으로 알려 주세요.";
+      return;
+    }
   }
   render(SAMPLE, false);
 })();

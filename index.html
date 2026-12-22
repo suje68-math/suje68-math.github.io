@@ -1,167 +1,433 @@
-GitHub index.htmlGitHub index.html/**
- * Suje Math Q&A 게시판 서버 (구글 앱스 스크립트)
- * 앱스 스크립트에 붙여 넣고 웹 앱으로 배포합니다. 글은 아래 SS_ID 의 비공개 시트에 저장됩니다.
- * 답변은 홈페이지 Q/A 화면의 '선생님 로그인'에서 하거나, 시트의 '답변' 칸에 직접 적습니다.
- * 관리자 비밀번호와 알림 이메일은 그 시트의 '관리' 탭에서 정합니다.
- */
-// 글이 저장되는 비공개 시트(Suje Math Q&A (비공개))의 ID입니다.
-const SS_ID = '1BXs9nbeCcO0813kSBNqkITM8Wkk3mkRFON7BTCVtEAY';
-const SHEET_NAME = 'QA';
-const ADMIN_SHEET = '관리';
-const SITE_URL = 'https://suje68-math.github.io/#qa';
-const HEAD = ['번호', '작성일', '이름', '제목', '내용', '공개', '비밀번호', '답변', '답변일', '숨김'];
-const TZ = 'Asia/Seoul';
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suje Math 수학논술</title>
+<meta name="claude:search" content="수학논술 수업 홈페이지입니다. 왼쪽 세로 메뉴에서 주간 학습 계획, 학생 공지사항, 요일반과 A·B반별 주간 과제, 모의고사 결과 분석, 논술 정보, 공개·비공개 Q&A 게시판으로 이동합니다. 흰 바탕에 짙은 사이드바, 청록과 주홍으로 색을 넣은 큰 제목의 학원 강의 포털입니다.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#121417);--ink:light-dark(#16181d,#eceef1);--sub:light-dark(#5d6470,#a3a9b4);
+--line:light-dark(#e3e5e9,#2a2e35);--soft:light-dark(#f5f6f8,#1a1d22);
+--side:#16181d;--side-ink:#e9eaee;--side-sub:#9aa0aa;
+--teal:light-dark(#0d7680,#3fb4be);--brick:light-dark(#d9442b,#f0674e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.app{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100%}
+aside{background:var(--side);color:var(--side-ink);position:sticky;top:0;height:100vh;overflow-y:auto;padding:28px 18px 32px}
+.logo{display:block;text-decoration:none;font-weight:800;font-size:24px;line-height:1.15;margin:0 6px 26px}
+.logo .t1{color:#3fb4be}.logo .t2{color:#f0674e}.logo small{display:block;font-size:15px;font-weight:600;color:var(--side-sub);margin-top:4px}
+nav a{display:flex;align-items:center;min-height:44px;padding:0 12px;text-decoration:none;font-size:15px;border-radius:8px}
+nav a:hover{background:#ffffff14}
+nav a[aria-current=page]{background:#ffffff1f;color:#fff;font-weight:700;box-shadow:inset 3px 0 0 #f0674e}
+nav .sec{margin:18px 12px 4px;font-size:13px;color:var(--side-sub);font-weight:600}
+nav .sub{padding-left:22px}
+nav .gap{height:14px}
+.grp{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 2px 22px;font-size:14px}
+.grp>span:first-child{white-space:nowrap}
+.cls{display:flex;gap:6px}
+.cls a{min-height:36px;min-width:40px;justify-content:center;padding:0 8px;border:1px solid #ffffff2e;font-weight:700;font-size:14px}
+.cls a[aria-current=page]{border-color:#f0674e}
+.mbar{display:none}
+main{padding:clamp(28px,5vw,64px) max(4vw,16px) 64px}
+.wrap{max-width:780px;margin:0 auto}
+.hero{padding:clamp(12px,4vw,40px) 0 clamp(20px,3vw,32px)}
+.title{font-size:clamp(40px,7vw,68px);line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:0}
+.title .t1{color:var(--teal)}.title .t2{color:var(--brick)}.title .t3{display:block;color:var(--ink);font-size:.62em;margin-top:8px}
+.lead{margin:18px 0 0;color:var(--sub);font-size:17px}
+h2{font-size:clamp(24px,3vw,30px);line-height:1.2;margin:0 0 6px}
+.desc{color:var(--sub);margin:0 0 22px}
+.box{border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-top:18px}
+.bh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
+.bh h2{font-size:20px;margin:0}
+.bh a{font-size:14px;color:var(--sub);min-height:44px;display:inline-flex;align-items:center}
+.list{list-style:none;margin:0;padding:0}
+.list>li{border-top:1px solid var(--line);padding:14px 0}
+.box .list>li:first-child{border-top:0}
+.row1{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.row1 h3{margin:0;font-size:17px;line-height:1.35}
+.date{color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}
+.tag{font-size:13px;font-weight:700;color:var(--brick)}
+.body{margin:6px 0 0;color:var(--sub);white-space:pre-line}
+.card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:12px}
+.card h3{margin:0 0 4px;font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:8px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:15px}
+.mt{margin-top:12px}
+.empty{color:var(--sub);padding:28px 0;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.note{font-size:13px;color:var(--sub);margin-top:24px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--sub);font-weight:600}
+tr.now td{background:var(--soft)}
+tr.now td:first-child{box-shadow:inset 3px 0 0 var(--brick)}
+td.wk{font-weight:700;white-space:nowrap}
+.pill{font-size:12px;font-weight:700;color:var(--brick);border:1px solid currentColor;border-radius:99px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+/* Q&A */
+.lk{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6}
+.lk.priv{color:var(--brick)}.lk.pub{color:var(--teal)}
+.qa{list-style:none;margin:16px 0 0;padding:0;border-top:2px solid var(--ink)}
+.qa>li{border-bottom:1px solid var(--line)}
+.qrow{all:unset;box-sizing:border-box;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;min-height:56px;padding:10px 4px;cursor:pointer}
+.qrow:focus-visible{outline:3px solid var(--brick)}
+.qt{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qt.muted{color:var(--sub);font-weight:400}
+.qm{font-size:13px;color:var(--sub);white-space:nowrap;text-align:right}
+.ans{font-size:12px;font-weight:700;color:#fff;background:var(--teal);border-radius:99px;padding:1px 8px;margin-left:6px}
+.qbody{padding:4px 4px 18px 30px}
+.qbody .q{white-space:pre-line;margin:0}
+.reply{margin-top:12px;background:var(--soft);border-radius:10px;padding:12px 14px;white-space:pre-line}
+.reply b{display:block;color:var(--teal);font-size:14px;margin-bottom:4px}
+form.qf{border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:16px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-size:14px;font-weight:600}
+input,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+textarea{min-height:140px;resize:vertical}
+.vis{display:flex;gap:8px;flex-wrap:wrap}
+.vis label{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:8px;padding:0 14px;min-height:44px;cursor:pointer;font-weight:600}
+.vis input{width:auto;margin:0}
+.vis label:has(input:checked){border-color:var(--ink);background:var(--soft)}
+.pwrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}
+.pwrow input{max-width:220px}
+.msg{font-size:14px;font-weight:600;color:var(--brick);min-height:20px;margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.admin{margin-top:28px;text-align:right}
+.admin .pwrow{justify-content:flex-end}
+.linkbtn{all:unset;cursor:pointer;font-size:13px;color:var(--sub);text-decoration:underline;min-height:44px;display:inline-flex;align-items:center}
+.linkbtn:focus-visible{outline:3px solid var(--brick)}
+.admbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--soft);border-left:3px solid var(--teal);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.hid{font-size:12px;font-weight:700;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:1px 8px;margin-left:6px}
+.qbody textarea{min-height:110px}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ .mbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;background:var(--side);color:var(--side-ink);padding:6px max(4vw,16px)}
+ .mbar .logo{margin:0;font-size:19px}.mbar .logo small{display:none}
+ .mbar button{all:unset;cursor:pointer;min-height:44px;padding:0 12px;font-weight:700;border:1px solid #ffffff3d;border-radius:8px}
+ aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:10;transform:translateX(-100%);transition:transform .2s}
+ aside.open{transform:none;box-shadow:0 0 0 100vmax #0007}
+}
+@media(prefers-reduced-motion:reduce){aside{transition:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:4.5em}.stack td::before{content:attr(data-l);float:inline-start;width:4em;margin-inline-start:-4.5em;color:var(--sub)}.stack td:empty{display:none}tr.now td:first-child{box-shadow:none}.qbody{padding-left:4px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="app">
+  <header class="mbar"><a class="logo" href="#home"><span class="t1">Suje</span> <span class="t2">Math.</span> 수학논술</a><button id="menu-btn" type="button" aria-controls="side" aria-expanded="false">메뉴</button></header>
+  <aside id="side">
+    <a class="logo" href="#home"><span class="t1">Suje</span> <span class="t2">Math.</span><small>수학논술</small></a>
+    <nav id="nav" aria-label="메뉴"></nav>
+  </aside>
+  <main id="view"><div class="wrap"><p class="desc">불러오는 중입니다…</p></div></main>
+</div>
 
-function ss_() { return SpreadsheetApp.openById(SS_ID); }
+<script>
+{
+/* 기본값입니다. 실제 값은 구글 시트 '설정' 탭에서 바꿉니다. */
+const CONFIG = {
+  sheetId: "114Mw_sEWiSgr6Tt3S6abo4SnHxl5X2ZB4OtziLIk-m0",
+  intro: "",
+  examLink: "",
+  qaUrl: "",
+  groups: ["월/목 (동1)","월/목 (동2)","화/금 (동1)","화/금 (동2)","토/일 (동1)","토/일 (동2)"],
+  classes: ["A","B"]
+};
+const SET_MAP = {소개문구:"intro",모의고사결과링크:"examLink",QA주소:"qaUrl",요일반목록:"groups",반목록:"classes"};
+const TABS = {plan:"학습계획",notice:"공지",hw:"과제",exam:"모의고사",info:"논술정보"};
+const PREVIEW = !/github\.io$/.test(location.hostname);
 
-function sheet_() {
-  const ss = ss_();
-  let sh = ss.getSheetByName(SHEET_NAME);
-  if (!sh) { sh = ss.insertSheet(SHEET_NAME); sh.appendRow(HEAD); sh.setFrozenRows(1); }
-  return sh;
+const SAMPLE = {
+  plan:[{주차:"1",시작일:"2026-12-07",주제:"약술형 수리논술 출제 유형과 채점 기준",내용:""},{주차:"2",시작일:"2026-12-14",주제:"지수·로그함수 풀이 과정 쓰기",내용:""},{주차:"3",시작일:"2026-12-21",주제:"삼각함수의 그래프와 방정식",내용:"서술 6문항 실전 연습"},{주차:"4",시작일:"2026-12-28",주제:"수열의 합과 귀납적 정의",내용:""},{주차:"5",시작일:"2027-01-04",주제:"함수의 극한과 연속",내용:""}],
+  notice:[{날짜:"2026-12-22",제목:"강의 홈페이지를 열었습니다",내용:"주간 과제와 공지는 이곳에 올립니다. 즐겨찾기 해 두세요.",고정:"Y"},{날짜:"2026-12-21",제목:"12월 28일 주간 수업 정상 진행",내용:"연말에도 모든 반 수업은 그대로 진행합니다.",고정:""},{날짜:"2026-12-18",제목:"주말 모의고사 시간 안내",내용:"토요일 오후 2시 시작입니다. 10분 전까지 입실하세요.",고정:""}],
+  hw:[{올린날짜:"2026-12-22",요일반:"월/목 (동1)",반:"A",제목:"삼각함수 서술 6문항",설명:"'식 → 근거 → 답' 순서로 풀이를 쓰세요.",파일링크:"https://drive.google.com/",내릴날짜:"2027-01-04"},{올린날짜:"2026-12-15",요일반:"월/목 (동1)",반:"A",제목:"지수·로그 서술 6문항",설명:"",파일링크:"https://drive.google.com/",내릴날짜:""}],
+  exam:[{날짜:"2026-12-20",제목:"12월 3주차 모의고사 총평",내용:"2번 문항에서 조건 확인 누락으로 감점이 많았습니다.",링크:""}],
+  info:[{날짜:"2026-12-19",제목:"2028학년도 약술형 논술 실시 대학 정리",내용:"대학별 시험 일정과 출제 범위를 정리했습니다.",링크:""}]
+};
+let D = {plan:[],notice:[],hw:[],exam:[],info:[]}, state = "loading";
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => /^https?:\/\//i.test(String(u||"").trim()) ? String(u).trim() : "";
+const day = s => { const m = String(s||"").match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/); return m ? new Date(+m[1], m[2]-1, +m[3]) : null; };
+const today = (() => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); })();
+const W = ["일","월","화","수","목","금","토"];
+const fmt = d => d ? `${d.getMonth()+1}월 ${d.getDate()}일(${W[d.getDay()]})` : "";
+const short = d => d ? `${d.getMonth()+1}.${d.getDate()}` : "";
+const norm = s => String(s||"").replace(/\s|반$/g,"").toUpperCase();
+const lock = open => `<svg class="lk ${open?"pub":"priv"}" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7.2" width="10" height="7" rx="1.6"/><path d="${open?"M5.4 7.2V5a2.6 2.6 0 0 1 5.1-.7":"M5.4 7.2V5a2.6 2.6 0 0 1 5.2 0v2.2"}"/></svg>`;
+const byDate = k => (a,b) => (day(b[k])||0) - (day(a[k])||0);
+
+/* ---------- 메뉴 ---------- */
+function renderNav(){
+  const g = CONFIG.groups.map((name,gi)=>`<div class="grp"><span>${esc(name)}</span><span class="cls">${CONFIG.classes.map((c,ci)=>`<a href="#hw-${gi+1}-${ci+1}" data-r="hw-${gi+1}-${ci+1}" aria-label="${esc(name)} ${esc(c)}반 과제">${esc(c)}</a>`).join("")}</span></div>`).join("");
+  $("nav").innerHTML = `<a href="#home" data-r="home">홈</a>
+    <p class="sec">공지사항</p>
+    <a class="sub" href="#plan" data-r="plan">주간 학습 계획</a>
+    <a class="sub" href="#notice" data-r="notice">학생 공지사항</a>
+    <p class="sec">주간 과제</p>${g}
+    <div class="gap"></div>
+    <a href="#exam" data-r="exam">주간 모의고사 결과 분석</a>
+    <a href="#info" data-r="info">2028 논술 정보 공유</a>
+    <a href="#qa" data-r="qa">Q / A</a>`;
 }
 
-// '관리' 탭: A열 항목, B열 값
-function admin_() {
-  const sh = ss_().getSheetByName(ADMIN_SHEET);
-  const conf = {};
-  if (sh) sh.getDataRange().getValues().forEach(function (r) { conf[String(r[0]).trim()] = String(r[1]).trim(); });
-  return conf;
+/* ---------- 화면 ---------- */
+function noticeItems(list){
+  return list.map(n=>{
+    const d = day(n.날짜), isNew = d && (today-d)/864e5 <= 3;
+    const tag = n.고정==="Y" ? `<span class="tag">고정</span>` : isNew ? `<span class="tag">새 글</span>` : "";
+    return `<li><div class="row1">${tag}<h3>${esc(n.제목)}</h3><span class="date">${esc(short(d))}</span></div>${n.내용?`<p class="body">${esc(n.내용)}</p>`:""}</li>`;
+  }).join("");
+}
+const sortedNotices = () => [...D.notice].sort((a,b)=>((b.고정==="Y")-(a.고정==="Y")) || ((day(b.날짜)||0)-(day(a.날짜)||0)));
+function currentWeek(){
+  const w = D.plan.map(p=>({...p,d:day(p.시작일)})).filter(p=>p.d).sort((a,b)=>a.d-b.d);
+  let cur = -1; w.forEach((p,i)=>{ if (p.d <= today) cur = i; });
+  return {w, cur};
 }
 
-function out_(obj) {
-  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+function vHome(){
+  const ns = sortedNotices().slice(0,5);
+  const {w,cur} = currentWeek(), now = w[cur];
+  return `<section class="hero"><h1 class="title"><span class="t1">Suje</span> <span class="t2">Math.</span><span class="t3">수학논술</span></h1>${CONFIG.intro?`<p class="lead">${esc(CONFIG.intro)}</p>`:""}</section>
+  ${now?`<section class="box"><div class="bh"><h2>이번 주 · ${esc(now.주차)}주차</h2><a href="#plan">학습 계획 전체</a></div><p style="margin:0">${esc(now.주제)}</p></section>`:""}
+  <section class="box"><div class="bh"><h2>학생 공지사항</h2><a href="#notice">전체 보기</a></div>${ns.length?`<ul class="list">${noticeItems(ns)}</ul>`:`<p class="desc">아직 공지가 없습니다.</p>`}</section>`;
+}
+function vPlan(){
+  const {w,cur} = currentWeek();
+  const end = d => { const e = new Date(d); e.setDate(e.getDate()+6); return e; };
+  return `<h2>주간 학습 계획</h2><p class="desc">${cur>=0?`지금은 ${esc(w[cur].주차)}주차입니다.`:"주차별 수업 주제입니다."}</p>
+  ${w.length?`<div class="scroll"><table class="stack"><thead><tr><th>주차</th><th>기간</th><th>주제</th><th>내용</th></tr></thead><tbody>${w.map((p,i)=>`<tr class="${i===cur?"now":""}"><td class="wk">${esc(p.주차)}주차${i===cur?`<span class="pill">이번 주</span>`:""}</td><td>${esc(short(p.d))} ~ ${esc(short(end(p.d)))}</td><td>${esc(p.주제)}</td><td>${esc(p.내용)}</td></tr>`).join("")}</tbody></table></div>`:`<p class="empty">아직 등록된 계획이 없습니다.</p>`}`;
+}
+function vNotice(){
+  const ns = sortedNotices();
+  return `<h2>학생 공지사항</h2><p class="desc">고정 글이 맨 위에 옵니다.</p>${ns.length?`<ul class="list">${noticeItems(ns)}</ul>`:`<p class="empty">아직 공지가 없습니다.</p>`}`;
+}
+function vHw(gi, ci){
+  const g = CONFIG.groups[gi], c = CONFIG.classes[ci];
+  if (!g || !c) return vMissing();
+  const items = D.hw.filter(h => norm(h.요일반)===norm(g) && norm(h.반)===norm(c))
+    .filter(h => { const e = day(h.내릴날짜); return !e || e >= today; })
+    .sort(byDate("올린날짜"));
+  return `<h2>${esc(g)} ${esc(c)}반 과제</h2><p class="desc">과제 파일을 내려받아 풀어 오세요.</p>
+  ${items.length?items.map(h=>{const u=safeUrl(h.파일링크), e=day(h.내릴날짜);return `<article class="card"><span class="date">${esc(fmt(day(h.올린날짜)))} 올림${e?` · ${esc(short(e))}까지 게시`:""}</span><h3>${esc(h.제목)}</h3>${h.설명?`<p class="body">${esc(h.설명)}</p>`:""}${u?`<a class="btn sm mt" href="${esc(u)}" target="_blank" rel="noopener">과제 내려받기</a>`:""}</article>`}).join(""):`<p class="empty">지금 올라온 과제가 없습니다.</p>`}`;
+}
+function vPosts(key, title, desc, extra){
+  const items = [...D[key]].sort(byDate("날짜"));
+  return `<h2>${title}</h2><p class="desc">${desc}</p>${extra||""}
+  ${items.length?items.map(p=>{const u=safeUrl(p.링크);return `<article class="card"><span class="date">${esc(fmt(day(p.날짜)))}</span><h3>${esc(p.제목)}</h3>${p.내용?`<p class="body">${esc(p.내용)}</p>`:""}${u?`<a class="btn ghost sm mt" href="${esc(u)}" target="_blank" rel="noopener">자세히 보기</a>`:""}</article>`}).join(""):`<p class="empty">아직 올라온 글이 없습니다.</p>`}`;
+}
+const vMissing = () => `<h2>페이지를 찾을 수 없습니다</h2><p class="desc"><a href="#home">홈으로 가기</a></p>`;
+function vQA(){
+  return `<h2>Q / A</h2><p class="desc">공개 글은 누구나 볼 수 있고, 비공개 글은 비밀번호를 아는 본인과 선생님만 볼 수 있습니다.</p>
+  ${adminPw ? `<div class="admbar"><span><b>선생님 모드</b> · 비공개 글과 숨긴 글이 모두 보입니다.</span><button class="btn ghost sm" id="adm-out" type="button">끝내기</button></div>` : ""}
+  <div class="btns"><button class="btn" id="qa-new" type="button">질문하기</button></div>
+  <form class="qf" id="qa-form" hidden>
+    <label>이름 (별명도 괜찮아요)<input id="qa-name" maxlength="20" autocomplete="off" required></label>
+    <label>제목<input id="qa-title" maxlength="80" required></label>
+    <label>내용<textarea id="qa-body" maxlength="3000" required></textarea></label>
+    <div><div class="vis" role="radiogroup" aria-label="공개 여부">
+      <label>${lock(true)}<input type="radio" name="vis" id="qa-pub" value="pub" checked> 공개</label>
+      <label>${lock(false)}<input type="radio" name="vis" id="qa-priv" value="priv"> 비공개</label>
+    </div></div>
+    <label id="qa-pw-wrap" hidden>비밀번호 (4~20자, 내 글을 다시 볼 때 필요해요)<input id="qa-password" type="password" maxlength="20" autocomplete="new-password"></label>
+    <p class="msg" id="qa-msg" role="status"></p>
+    <div class="btns"><button class="btn" type="submit" id="qa-submit">등록</button><button class="btn ghost" type="button" id="qa-cancel">취소</button></div>
+  </form>
+  <ul class="qa" id="qa-list"><li><p class="desc" style="padding:16px 4px">불러오는 중입니다…</p></li></ul>
+  ${adminPw ? "" : `<div class="admin"><button class="linkbtn" id="adm-open" type="button">선생님 로그인</button>
+    <form class="pwrow" id="adm-form" hidden><input id="adm-pw" type="password" aria-label="관리자 비밀번호" autocomplete="off" maxlength="60"><button class="btn sm" type="submit">확인</button></form>
+    <p class="msg" id="adm-msg" role="status"></p></div>`}
+  ${PREVIEW && !CONFIG.qaUrl ? `<p class="note">미리보기에서는 글이 저장되지 않습니다. 예시 비공개 글의 비밀번호는 1234, 선생님 로그인 비밀번호는 teacher1234입니다.</p>` : ""}`;
 }
 
-function day_(v) {
-  if (v instanceof Date) return Utilities.formatDate(v, TZ, 'yyyy-MM-dd');
-  return String(v || '').slice(0, 10);
+/* ---------- Q&A ---------- */
+let adminPw = "";   // 선생님 비밀번호는 이 화면을 닫으면 사라집니다. 어디에도 저장하지 않습니다.
+const mock = { n:3, posts:[
+  {id:"3",date:"2026-12-21",name:"민지",pub:false,title:"모의고사 점수 상담",body:"수학 2번에서 감점된 이유가 궁금해요.",answer:"",pw:"1234"},
+  {id:"2",date:"2026-12-20",name:"준호",pub:true,title:"수열 과제 3번 조건이 헷갈려요",body:"a1 조건이 문제에 두 번 나오는데 같은 건가요?",answer:"같은 조건입니다. 두 번째는 확인용이에요.",pw:""},
+  {id:"1",date:"2026-12-18",name:"서연",pub:true,title:"다음 주 수업 교재",body:"새 교재를 사야 하나요?",answer:"",pw:""}]};
+function mockApi(q){
+  const vis = mock.posts.filter(p=>!p.hide);
+  if (q.action==="list") return {ok:true,posts:vis.map(p=>({...p,title:p.pub?p.title:"",body:p.pub?p.body:"",answer:p.pub?p.answer:"",answered:!!p.answer,pw:undefined}))};
+  if (q.action==="read"){ const p=vis.find(x=>x.id===q.id); return p&&(p.pub||p.pw===q.pw)?{ok:true,post:p}:{ok:false,error:"비밀번호가 맞지 않습니다."}; }
+  if (q.action==="write"){ const d=new Date(); mock.posts.unshift({id:String(++mock.n),date:`${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`,name:q.name,pub:q.pub,title:q.title,body:q.body,answer:"",pw:q.pw}); return {ok:true}; }
+  if (q.admin!=="teacher1234") return {ok:false,error:"관리자 비밀번호가 맞지 않습니다."};
+  if (q.action==="adminList") return {ok:true,posts:mock.posts.map(p=>({...p,hide:!!p.hide,answered:!!p.answer,pw:undefined}))};
+  const p = mock.posts.find(x=>x.id===q.id); if (!p) return {ok:false,error:"글을 찾을 수 없습니다."};
+  if (q.action==="answer") p.answer = q.answer; else if (q.action==="hide") p.hide = q.hide; else mock.posts.splice(mock.posts.indexOf(p),1);
+  return {ok:true};
 }
-
-// 숨긴 글까지 모두 읽습니다. row 는 시트의 줄 번호입니다.
-function all_() {
-  const values = sheet_().getDataRange().getValues();
-  return values.map(function (r, i) {
-    return {
-      row: i + 1, id: String(r[0]).trim(), date: r[1], name: String(r[2]), title: String(r[3]), body: String(r[4]),
-      pub: String(r[5]).trim() !== '비공개', pw: String(r[6]), answer: String(r[7] || ''), adate: r[8],
-      hide: String(r[9]).trim().toUpperCase() === 'Y'
-    };
-  }).filter(function (r, i) { return i > 0 && r.id; });
+async function api(params, post){
+  if (!CONFIG.qaUrl){
+    if (!PREVIEW) throw new Error("Q&A 게시판이 아직 연결되지 않았습니다.");
+    return mockApi(params);
+  }
+  let r;
+  if (post) r = await fetch(CONFIG.qaUrl, {method:"POST", body: JSON.stringify(params)});
+  else { const u = new URL(CONFIG.qaUrl); Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v)); r = await fetch(u); }
+  return r.json();
 }
-
-function rows_() { return all_().filter(function (r) { return !r.hide; }); }
-
-function hash_(id, pw) {
-  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, id + ':' + pw, Utilities.Charset.UTF_8);
-  return bytes.map(function (b) { return ('0' + ((b + 256) % 256).toString(16)).slice(-2); }).join('');
+let qaPosts = [];
+function qaReplyHTML(p){ return `<p class="q">${esc(p.body)}</p>${String(p.answer||"").trim()?`<div class="reply"><b>선생님 답변</b>${esc(p.answer)}</div>`:`<p class="date" style="margin-top:10px">아직 답변이 없습니다.</p>`}`; }
+function qaAdminHTML(p){
+  return `<p class="q">${esc(p.body)}</p>
+  <label class="mt">선생님 답변<textarea data-ans maxlength="5000">${esc(p.answer)}</textarea></label>
+  <div class="btns mt"><button class="btn sm" type="button" data-act="answer">답변 저장</button><button class="btn ghost sm" type="button" data-act="hide">${p.hide?"다시 보이기":"숨기기"}</button><button class="btn ghost sm" type="button" data-act="delete">삭제</button></div>
+  <p class="msg" role="status"></p>`;
 }
-
-// 시트에서 수식으로 바뀌지 않게 막습니다.
-function clean_(s, max) {
-  s = String(s || '').trim().slice(0, max);
-  return /^[=+\-@]/.test(s) ? "'" + s : s;
-}
-
-// 관리자 비밀번호 확인. 틀리면 이유를 돌려주고, 맞으면 빈 문자열.
-function adminError_(given) {
-  const cache = CacheService.getScriptCache();
-  const tries = Number(cache.get('admin_try') || 0);
-  if (tries >= 5) return '비밀번호를 여러 번 틀려 잠겼습니다. 10분 뒤에 다시 해 주세요.';
-  const real = admin_()['관리자비밀번호'] || '';
-  if (real.length < 8) return "관리자 비밀번호가 아직 없습니다. Q&A 시트의 '관리' 탭에 8자 이상으로 적어 주세요.";
-  if (String(given || '') !== real) { cache.put('admin_try', String(tries + 1), 600); return '관리자 비밀번호가 맞지 않습니다.'; }
-  return '';
-}
-
-function notify_(name, title, body, pub) {
+async function qaLoad(){
+  const ul = $("qa-list"); if (!ul) return;
   try {
-    const conf = admin_();
-    if ((conf['새질문알림'] || 'Y').toUpperCase() !== 'Y') return;
-    const to = conf['알림이메일'] || Session.getEffectiveUser().getEmail();
-    if (!to) return;
-    MailApp.sendEmail(to, '[Suje Math Q&A] 새 질문: ' + title,
-      '작성자: ' + name + '\n구분: ' + (pub ? '공개' : '비공개') + '\n제목: ' + title + '\n\n' + body +
-      '\n\n답변하러 가기: ' + SITE_URL);
-  } catch (err) { /* 알림이 실패해도 글 저장은 그대로 둡니다. */ }
+    const res = adminPw ? await api({action:"adminList",admin:adminPw}, true) : await api({action:"list"});
+    if (!res.ok) throw new Error(res.error||"불러오지 못했습니다.");
+    qaPosts = res.posts || [];
+    const showTitle = p => adminPw || p.pub;
+    ul.innerHTML = qaPosts.length ? qaPosts.map(p=>`<li><button class="qrow" type="button" data-id="${esc(p.id)}" aria-expanded="false">${lock(p.pub)}<span class="qt ${showTitle(p)?"":"muted"}">${showTitle(p)?esc(p.title):"비공개 질문입니다"}${p.answered?`<span class="ans">답변</span>`:""}${p.hide?`<span class="hid">숨김</span>`:""}</span><span class="qm">${esc(p.name)} · ${esc(short(day(p.date)))}</span></button><div class="qbody" hidden></div></li>`).join("")
+      : `<li><p class="desc" style="padding:16px 4px">아직 질문이 없습니다. 첫 질문을 남겨 보세요.</p></li>`;
+  } catch(e){ ul.innerHTML = `<li><p class="desc" style="padding:16px 4px">${esc(e.message)}</p></li>`; }
 }
+function qaBind(){
+  const f = $("qa-form"), pwWrap = $("qa-pw-wrap");
+  $("qa-new").addEventListener("click", ()=>{ f.hidden = false; $("qa-name").focus(); });
+  $("qa-cancel").addEventListener("click", ()=>{ f.reset(); f.hidden = true; pwWrap.hidden = true; $("qa-msg").textContent=""; });
+  f.addEventListener("change", ()=>{ pwWrap.hidden = !$("qa-priv").checked; });
+  f.addEventListener("submit", async e=>{
+    e.preventDefault();
+    const pub = $("qa-pub").checked, pw = $("qa-password").value;
+    const data = {action:"write",name:$("qa-name").value.trim(),title:$("qa-title").value.trim(),body:$("qa-body").value.trim(),pub,pw:pub?"":pw};
+    if (!data.name||!data.title||!data.body) { $("qa-msg").textContent="이름, 제목, 내용을 모두 적어 주세요."; return; }
+    if (!pub && (pw.length<4||pw.length>20)) { $("qa-msg").textContent="비공개 글은 비밀번호를 4~20자로 적어 주세요."; return; }
+    const b = $("qa-submit"); b.disabled = true; $("qa-msg").textContent = "등록 중입니다…";
+    try { const res = await api(data, true); if (!res.ok) throw new Error(res.error||"등록하지 못했습니다.");
+      f.reset(); f.hidden = true; pwWrap.hidden = true; $("qa-msg").textContent = ""; await qaLoad();
+    } catch(err){ $("qa-msg").textContent = err.message || "등록하지 못했습니다. 잠시 후 다시 해 주세요."; }
+    b.disabled = false;
+  });
 
-function doGet(e) {
-  const p = (e && e.parameter) || {};
-  try {
-    if (p.action === 'list') {
-      const posts = rows_().reverse().slice(0, 300).map(function (r) {
-        return {
-          id: r.id, date: day_(r.date), name: r.name, pub: r.pub, answered: r.answer.trim() !== '',
-          title: r.pub ? r.title : '', body: r.pub ? r.body : '', answer: r.pub ? r.answer : ''
-        };
-      });
-      return out_({ ok: true, posts: posts });
+  // 선생님 로그인 / 끝내기
+  $("adm-out")?.addEventListener("click", ()=>{ adminPw = ""; route(false); });
+  $("adm-open")?.addEventListener("click", ()=>{ $("adm-form").hidden = false; $("adm-pw").focus(); });
+  $("adm-form")?.addEventListener("submit", async e=>{
+    e.preventDefault();
+    const pw = $("adm-pw").value, msg = $("adm-msg");
+    if (!pw) return;
+    msg.textContent = "확인 중…";
+    try { const res = await api({action:"adminList",admin:pw}, true);
+      if (!res.ok) { msg.textContent = res.error || "들어갈 수 없습니다."; return; }
+      adminPw = pw; route(false);
+    } catch { msg.textContent = "들어갈 수 없습니다. 잠시 후 다시 해 주세요."; }
+  });
+
+  $("qa-list").addEventListener("click", async e=>{
+    const act = e.target.closest("[data-act]");
+    if (act && adminPw){
+      const box = act.closest(".qbody"), id = box.previousElementSibling.dataset.id, msg = box.querySelector(".msg");
+      const p = qaPosts.find(x=>x.id===id), kind = act.dataset.act;
+      if (kind==="delete" && !act.dataset.sure){ act.dataset.sure = "1"; act.textContent = "정말 삭제 (한 번 더 누르기)"; return; }
+      const params = {action:kind, admin:adminPw, id};
+      if (kind==="answer") params.answer = box.querySelector("[data-ans]").value.trim();
+      if (kind==="hide") params.hide = !p.hide;
+      act.disabled = true; msg.textContent = "처리 중…";
+      try { const res = await api(params, true); if (!res.ok) throw new Error(res.error);
+        await qaLoad();
+        if (kind!=="delete"){ const row = document.querySelector(`.qrow[data-id="${CSS.escape(id)}"]`); row?.click(); const m = row?.nextElementSibling.querySelector(".msg"); if (m) m.textContent = kind==="answer" ? "답변을 저장했습니다." : "바꿨습니다."; }
+      } catch(err){ msg.textContent = err.message || "처리하지 못했습니다."; act.disabled = false; }
+      return;
     }
-    if (p.action === 'read') {
-      const cache = CacheService.getScriptCache();
-      const key = 'try_' + p.id;
-      const tries = Number(cache.get(key) || 0);
-      if (tries >= 10) return out_({ ok: false, error: '비밀번호를 너무 많이 틀렸습니다. 10분 뒤에 다시 해 주세요.' });
-      const r = rows_().filter(function (x) { return x.id === String(p.id); })[0];
-      if (!r) return out_({ ok: false, error: '글을 찾을 수 없습니다.' });
-      if (!r.pub && hash_(r.id, String(p.pw || '')) !== r.pw) {
-        cache.put(key, String(tries + 1), 600);
-        return out_({ ok: false, error: '비밀번호가 맞지 않습니다.' });
+    const row = e.target.closest(".qrow");
+    if (row){
+      const box = row.nextElementSibling, open = row.getAttribute("aria-expanded")==="true";
+      row.setAttribute("aria-expanded", String(!open)); box.hidden = open;
+      if (!open && !box.dataset.done){
+        const p = qaPosts.find(x=>x.id===row.dataset.id);
+        if (p && adminPw){ box.innerHTML = qaAdminHTML(p); box.dataset.done = "1"; }
+        else if (p && p.pub){ box.innerHTML = qaReplyHTML(p); box.dataset.done = "1"; }
+        else box.innerHTML = `<p class="desc" style="margin:0">비밀번호를 넣으면 볼 수 있어요.</p><form class="pwrow" data-id="${esc(row.dataset.id)}"><input type="password" aria-label="비밀번호" autocomplete="current-password" maxlength="20"><button class="btn sm" type="submit">열기</button></form><p class="msg"></p>`;
       }
-      return out_({ ok: true, post: { title: r.title, body: r.body, answer: r.answer } });
     }
-    return out_({ ok: false, error: '잘못된 요청입니다.' });
-  } catch (err) {
-    return out_({ ok: false, error: '서버 오류가 났습니다.' });
-  }
+  });
+  $("qa-list").addEventListener("submit", async e=>{
+    e.preventDefault();
+    const f2 = e.target, box = f2.closest(".qbody"), msg = box.querySelector(".msg");
+    msg.textContent = "확인 중…";
+    try { const res = await api({action:"read", id:f2.dataset.id, pw:f2.querySelector("input").value});
+      if (!res.ok) { msg.textContent = res.error || "열 수 없습니다."; return; }
+      box.innerHTML = `<p style="margin:0 0 6px;font-weight:700">${esc(res.post.title)}</p>${qaReplyHTML(res.post)}`; box.dataset.done = "1";
+    } catch { msg.textContent = "열 수 없습니다. 잠시 후 다시 해 주세요."; }
+  });
 }
 
-function doPost(e) {
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
+/* ---------- 이동 ---------- */
+function route(scroll){
+  const r = location.hash.slice(1) || "home";
+  document.querySelectorAll("#nav [data-r]").forEach(a => a.dataset.r===r ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  $("side").classList.remove("open"); $("menu-btn").setAttribute("aria-expanded","false");
+  let html, m;
+  if (state==="loading") html = `<p class="desc">불러오는 중입니다…</p>`;
+  else if (state==="error") html = `<h2>내용을 불러오지 못했습니다</h2><p class="desc">잠시 후 새로고침해 주세요.</p>`;
+  else if (r==="home") html = vHome();
+  else if (r==="plan") html = vPlan();
+  else if (r==="notice") html = vNotice();
+  else if ((m = r.match(/^hw-(\d+)-(\d+)$/))) html = vHw(+m[1]-1, +m[2]-1);
+  else if (r==="exam") { const u = safeUrl(CONFIG.examLink); html = vPosts("exam","주간 모의고사 결과 분석","주말 모의고사 총평과 문항별 분석입니다.", u?`<p><a class="btn sm" href="${esc(u)}" target="_blank" rel="noopener">내 성적 확인하러 가기</a></p>`:""); }
+  else if (r==="info") html = vPosts("info","2028 논술 정보 공유","대학별 일정과 출제 경향 등 입시 정보를 모았습니다.");
+  else if (r==="qa") html = vQA();
+  else html = vMissing();
+  $("view").innerHTML = `<div class="wrap">${html}${PREVIEW && state==="ready" && r!=="qa" ? `<p class="note">미리보기: 예시 내용입니다.</p>` : ""}</div>`;
+  if (r==="qa" && state==="ready"){ qaBind(); qaLoad(); }
+  if (scroll) window.scrollTo(0,0);
+}
+
+/* ---------- 시트 읽기 ---------- */
+function parseCSV(t){
+  const rows=[]; let row=[], f="", q=false;
+  for (let i=0;i<t.length;i++){
+    const c=t[i];
+    if (q){ if(c=='"'){ if(t[i+1]=='"'){f+='"';i++;} else q=false; } else f+=c; }
+    else if (c=='"') q=true;
+    else if (c==','){ row.push(f); f=""; }
+    else if (c=='\n'||c=='\r'){ if(c=='\r'&&t[i+1]=='\n') i++; row.push(f); rows.push(row); row=[]; f=""; }
+    else f+=c;
+  }
+  if (f||row.length){ row.push(f); rows.push(row); }
+  return rows;
+}
+async function sheet(name){
+  const u = `https://docs.google.com/spreadsheets/d/${encodeURIComponent(CONFIG.sheetId)}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}`;
+  const r = await fetch(u); if (!r.ok) throw new Error(name);
+  const rows = parseCSV(await r.text()); const h = (rows.shift()||[]).map(s=>s.trim());
+  return rows.filter(r=>r.some(c=>c.trim())).map(r=>Object.fromEntries(h.map((k,i)=>[k,(r[i]||"").trim()])));
+}
+async function load(){
+  if (PREVIEW){ D = SAMPLE; state = "ready"; return; }
   try {
-    const d = JSON.parse((e && e.postData && e.postData.contents) || '{}');
-
-    if (d.action === 'write') {
-      const name = clean_(d.name, 20), title = clean_(d.title, 80), body = clean_(d.body, 3000);
-      const pub = d.pub !== false, pw = String(d.pw || '');
-      if (!name || !title || !body) return out_({ ok: false, error: '이름, 제목, 내용을 모두 적어 주세요.' });
-      if (!pub && (pw.length < 4 || pw.length > 20)) return out_({ ok: false, error: '비밀번호는 4~20자로 적어 주세요.' });
-      const id = String(Date.now());
-      sheet_().appendRow([id, Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd HH:mm'), name, title, body,
-        pub ? '공개' : '비공개', pub ? '' : hash_(id, pw), '', '', '']);
-      notify_(name, title, body, pub);
-      return out_({ ok: true, id: id });
-    }
-
-    // 아래는 선생님(관리자) 전용입니다.
-    if (['adminList', 'answer', 'hide', 'delete'].indexOf(d.action) < 0) return out_({ ok: false, error: '잘못된 요청입니다.' });
-    const bad = adminError_(d.admin);
-    if (bad) return out_({ ok: false, error: bad });
-
-    if (d.action === 'adminList') {
-      const posts = all_().reverse().slice(0, 500).map(function (r) {
-        return { id: r.id, date: day_(r.date), name: r.name, pub: r.pub, hide: r.hide, answered: r.answer.trim() !== '',
-          title: r.title, body: r.body, answer: r.answer };
-      });
-      return out_({ ok: true, posts: posts });
-    }
-    const r = all_().filter(function (x) { return x.id === String(d.id); })[0];
-    if (!r) return out_({ ok: false, error: '글을 찾을 수 없습니다.' });
-    const sh = sheet_();
-    if (d.action === 'answer') {
-      const answer = clean_(d.answer, 5000);
-      sh.getRange(r.row, 8, 1, 2).setValues([[answer, answer ? Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd') : '']]);
-    } else if (d.action === 'hide') {
-      sh.getRange(r.row, 10).setValue(d.hide ? 'Y' : '');
-    } else {
-      sh.deleteRow(r.row);
-    }
-    return out_({ ok: true });
-  } catch (err) {
-    return out_({ ok: false, error: '처리하지 못했습니다. 잠시 후 다시 해 주세요.' });
-  } finally {
-    lock.releaseLock();
-  }
+    const keys = Object.keys(TABS);
+    const [settings, ...rest] = await Promise.all([sheet("설정").catch(()=>[]), ...keys.map(k=>sheet(TABS[k]).catch(()=>[]))]);
+    keys.forEach((k,i)=> D[k] = rest[i]);
+    settings.forEach(r => {
+      const k = SET_MAP[(r.항목||"").trim()], v = (r.값||"").trim();
+      if (!k) return;
+      if (k==="groups"||k==="classes"){ const list = v.split(",").map(s=>s.trim()).filter(Boolean); if (list.length) CONFIG[k] = list; }
+      else CONFIG[k] = v;
+    });
+    state = "ready";
+  } catch(e){ console.warn(e); state = "error"; }
 }
+
+$("menu-btn").addEventListener("click", ()=>{ const o = $("side").classList.toggle("open"); $("menu-btn").setAttribute("aria-expanded", String(o)); });
+document.addEventListener("keydown", e=>{ if (e.key==="Escape") $("side").classList.remove("open"); });
+document.addEventListener("click", e=>{ if ($("side").classList.contains("open") && !e.target.closest("#side,#menu-btn")) $("side").classList.remove("open"); });
+addEventListener("hashchange", ()=>route(true));
+renderNav(); route(false);
+load().then(()=>{ renderNav(); route(false); });
+}
+</script>
+</body>
+</html>

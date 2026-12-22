@@ -143,7 +143,7 @@ footer{font-size:14px;color:var(--sub)}
 
 <script>
 {
-/* ============ 선생님이 바꾸는 부분 1: 기본 정보 ============ */
+/* 기본값입니다. 실제 값은 구글 시트의 '설정' 탭에서 바꾸세요. */
 const CONFIG = {
   course: "2028 약술형 수리논술 정규반",
   intro: "매주 과제를 내려받아 풀어 오세요. 여러분이 해 온 과제가 다음 주 수업 자료가 됩니다.",
@@ -152,13 +152,23 @@ const CONFIG = {
   place: "",                         // 강의실 (비워 두면 표시 안 함)
   // 구글 시트 ID: 비워 두면 아래 샘플 데이터를 씁니다.
   sheetId: "114Mw_sEWiSgr6Tt3S6abo4SnHxl5X2ZB4OtziLIk-m0",
-  // 수행 체크 구글폼 주소와, '주차' 질문의 미리 채우기 항목 번호(entry.숫자)
-  checkForm: "https://forms.google.com/",
-  checkWeekEntry: "",
-  qna: "https://forms.google.com/",
+  checkForm: "",
+  qna: "",
   examResult: "",
-  chat: "https://open.kakao.com/"
+  chat: ""
 };
+// '설정' 탭 A열 이름 → CONFIG 항목
+const SETTING_KEYS = {강의명:"course",소개문구:"intro",강사:"teacher",수업시간:"classTime",강의실:"place",수행체크폼:"checkForm",질문하기:"qna",모의고사결과:"examResult",단톡방:"chat"};
+// 구글폼 '미리 채워진 링크'에서 주차 칸(값에 '주차'가 들어간 entry)을 이번 주로 바꿉니다.
+function weekFormUrl(base, week){
+  const u = safeUrl(base); if (!u || !week) return u;
+  try {
+    const x = new URL(u);
+    const keys = [...x.searchParams.keys()].filter(k => /^entry\.\d+$/.test(k) && /주차/.test(x.searchParams.get(k)));
+    keys.forEach(k => x.searchParams.set(k, week + "주차"));
+    return x.toString();
+  } catch { return u; }
+}
 
 /* ============ 선생님이 바꾸는 부분 2: 샘플 데이터 (시트를 연결하면 무시됨) ============ */
 const SAMPLE = {
@@ -244,9 +254,7 @@ function render(D, fromSheet){
     $("t-desc").textContent = weeks[0]?.주제 || ""; $("t-dday").textContent = weeks[0] ? `D-${diff(weeks[0].d)}` : "";
   }
   setLink($("t-dl"), nowW?.과제링크, "과제 준비 중");
-  let chk = safeUrl(CONFIG.checkForm);
-  if (chk && CONFIG.checkWeekEntry && nowW) chk += (chk.includes("?")?"&":"?") + "usp=pp_url&" + encodeURIComponent(CONFIG.checkWeekEntry) + "=" + encodeURIComponent(nowW.주차 + "주차");
-  setLink($("t-check"), chk, "체크 준비 중");
+  setLink($("t-check"), weekFormUrl(CONFIG.checkForm, nowW?.주차), "체크 준비 중");
 
   // 학습계획
   const done = Math.max(cur, 0);
@@ -290,7 +298,11 @@ function render(D, fromSheet){
 
 (async () => {
   if (CONFIG.sheetId){
-    try { const [weeks,notices,files] = await Promise.all(["주차","공지","자료"].map(sheet)); render({weeks,notices,files}, true); return; }
+    try {
+      const [weeks,notices,files,settings] = await Promise.all([sheet("주차"),sheet("공지"),sheet("자료"),sheet("설정").catch(()=>[])]);
+      settings.forEach(r => { const k = SETTING_KEYS[(r.항목||"").trim()]; if (k) CONFIG[k] = (r.값||"").trim(); });
+      render({weeks,notices,files}, true); return;
+    }
     catch(e){
       console.warn("시트를 불러오지 못했습니다", e);
       render({weeks:[],notices:[],files:[]}, true);

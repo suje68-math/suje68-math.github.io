@@ -135,10 +135,11 @@ const CONFIG = {
   intro: "",
   examLink: "",
   qaUrl: "",
+  adminUrl: "",
   groups: ["월/목 (동1)","월/목 (동2)","화/금 (동1)","화/금 (동2)","토/일 (동1)","토/일 (동2)"],
   classes: ["A","B"]
 };
-const SET_MAP = {소개문구:"intro",모의고사결과링크:"examLink",QA주소:"qaUrl",요일반목록:"groups",반목록:"classes"};
+const SET_MAP = {소개문구:"intro",모의고사결과링크:"examLink",QA주소:"qaUrl",요일반목록:"groups",반목록:"classes",입력페이지주소:"adminUrl"};
 const TABS = {plan:"학습계획",notice:"공지",hw:"과제",exam:"모의고사",info:"논술정보"};
 const PREVIEW = !/github\.io$/.test(location.hostname);
 
@@ -174,7 +175,7 @@ function renderNav(){
     <div class="gap"></div>
     <a href="#exam" data-r="exam">주간 모의고사 결과 분석</a>
     <a href="#info" data-r="info">2028 논술 정보 공유</a>
-    <a href="#qa" data-r="qa">Q / A</a>`;
+    <a href="#qa" data-r="qa">Q / A</a>${safeUrl(CONFIG.adminUrl)?`<div class="gap"></div><a href="${esc(safeUrl(CONFIG.adminUrl))}" target="_blank" rel="noopener">선생님 입력</a>`:""}`;
 }
 
 /* ---------- 화면 ---------- */

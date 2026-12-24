@@ -49,16 +49,16 @@ nav a.tlink::before{display:none}
 nav a.tlink::after{content:"→";color:#bcd9ee;font-weight:800}
 nav a.tlink:hover{border-color:rgba(255,255,255,.48);background:rgba(255,255,255,.13)}
 .mbar{display:none}
-main{padding:clamp(24px,4vw,48px) max(3.5vw,16px) 72px}
+main{padding:clamp(20px,3vw,32px) max(3.5vw,16px) 72px}
 .wrap{max-width:900px;margin:0 auto;animation:rise .4s cubic-bezier(.22,.8,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:clamp(360px,54vh,540px);padding:60px 28px;border-radius:26px;border:1px solid #b9c9d3;background:radial-gradient(560px 340px at 92% -20%,rgba(111,143,165,.28),transparent 62%),linear-gradient(145deg,#cbd9e1,#e0e9ed 68%);box-shadow:var(--shadow-lg);margin-bottom:22px}
+.hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:clamp(300px,44vh,460px);padding:44px 28px;border-radius:26px;border:1px solid #b9c9d3;background:radial-gradient(560px 340px at 92% -20%,rgba(111,143,165,.28),transparent 62%),linear-gradient(145deg,#cbd9e1,#e0e9ed 68%);box-shadow:var(--shadow-lg);margin-bottom:14px}
 .sym{position:absolute;inset:0;pointer-events:none}
 .sym span{position:absolute;font-family:"Noto Serif KR","Times New Roman",serif;font-weight:600;color:rgba(69,101,126,.13);line-height:1}
 .title{position:relative;font-size:clamp(54px,10.5vw,116px);line-height:1;font-weight:800;letter-spacing:-.045em;margin:0}
 .title .t1{color:var(--teal)}.title .t2{color:var(--brick)}
-.title .t3{display:block;margin-top:24px;padding-left:.58em;font-size:clamp(17px,2.4vw,23px);font-weight:800;letter-spacing:.58em;color:#3d5567}
-.hero::after{content:"";position:relative;width:64px;height:2px;border-radius:2px;background:var(--steel);margin-top:26px}
+.title .t3{display:block;margin-top:20px;padding-left:.58em;font-size:clamp(17px,2.4vw,23px);font-weight:800;letter-spacing:.58em;color:#3d5567}
+.hero::after{content:"";position:relative;width:64px;height:2px;border-radius:2px;background:var(--steel);margin-top:22px}
 .lead{position:relative;margin:20px 0 0;color:var(--sub);font-size:16px;max-width:36em}
 h2{font-size:clamp(26px,3.4vw,34px);line-height:1.25;font-weight:800;letter-spacing:-.02em;margin:0 0 8px}
 .desc{color:var(--sub);margin:0 0 24px;padding-bottom:22px;font-size:15px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--steel) 180px,transparent 180px) left bottom/100% 1px no-repeat}
@@ -66,7 +66,7 @@ h2{font-size:clamp(26px,3.4vw,34px);line-height:1.25;font-weight:800;letter-spac
 .box{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 28px;margin-top:18px}
 .bh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:6px}
 .bh h2{font-size:20px;margin:0}
-.box{padding:16px 24px;margin-top:14px;font-size:14px}.box .row1 h3{font-size:14.5px}.box .body{font-size:13.5px;line-height:1.65;margin-top:3px}.box .list>li{padding:10px 0}.box .date{font-size:12px}.box .tag{font-size:10.5px;padding:2px 7px}
+.box{padding:12px 24px;margin-top:12px;font-size:14px}.box .row1 h3{font-size:14.5px}.box .body{font-size:13.5px;line-height:1.65;margin-top:3px}.box .list>li{padding:8px 0}.box .date{font-size:12px}.box .tag{font-size:10.5px;padding:2px 7px}
 .topic{margin:0;font-weight:800;font-size:15.5px;color:var(--ink)}
 .nb{border-top:3px solid var(--teal)}.nb .bh h2{color:var(--teal)}.nb .bh h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--brick);margin-right:8px;vertical-align:middle;translate:0 -2px}
 .bh{margin-bottom:2px}.bh h2{font-size:16px}
@@ -236,9 +236,9 @@ function currentWeek(){
 
 function vHome(){
   const ns = sortedNotices().slice(0,5);
-  const {w,cur} = currentWeek(), now = w[cur];
+  const {w,cur} = currentWeek(), next = w.find(p=>p.d > today), now = w[cur] || next, label = w[cur] ? "이번 주" : "다음 주";
   return `<section class="hero"><div class="sym" aria-hidden="true"><span style="right:8%;top:4%;font-size:104px">∫</span><span style="left:7%;bottom:6%;font-size:70px">∑</span><span style="right:13%;bottom:8%;font-size:54px">π</span><span style="left:10%;top:8%;font-size:62px">√</span><span style="right:5%;top:44%;font-size:46px">∞</span><span style="left:5%;top:46%;font-size:50px">θ</span></div><h1 class="title"><span class="t1">Suje</span> <span class="t2">Math.</span><span class="t3">수학논술</span></h1>${CONFIG.intro?`<p class="lead">${esc(CONFIG.intro)}</p>`:""}</section>
-  ${now?`<section class="box"><div class="bh"><h2>이번 주 · ${esc(now.주차)}주차</h2><a href="#plan">학습 계획 전체</a></div><p class="topic">${esc(now.주제)}</p></section>`:""}
+  ${now?`<section class="box"><div class="bh"><h2>${label} · ${esc(now.주차)}주차${w[cur]?"":` <span class="date">${esc(short(now.d))} 시작</span>`}</h2><a href="#plan">학습 계획 전체</a></div><p class="topic">${esc(now.주제)}</p></section>`:""}
   <section class="box nb"><div class="bh"><h2>학생 공지사항</h2><a href="#notice">전체 보기</a></div>${ns.length?`<ul class="list">${noticeItems(ns)}</ul>`:`<p class="desc">아직 공지가 없습니다.</p>`}</section>`;
 }
 function vPlan(){

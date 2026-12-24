@@ -24,7 +24,7 @@ a{color:inherit}
 ::selection{background:var(--navy);color:#fff}
 :focus-visible{outline:3px solid var(--steel);outline-offset:2px}
 .app{display:grid;grid-template-columns:284px minmax(0,1fr);min-height:100%}
-aside{background:linear-gradient(178deg,#2e5d86,#224b6e);border-right:1px solid #1d3f5e;color:var(--side-ink);position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none;padding:28px 22px 22px;display:flex;flex-direction:column}
+aside{background:linear-gradient(178deg,#1b2a4a,#111d36);border-right:1px solid #0d1730;color:var(--side-ink);position:sticky;top:0;height:100vh;overflow-y:auto;scrollbar-width:none;padding:28px 22px 22px;display:flex;flex-direction:column}
 aside::-webkit-scrollbar{display:none}
 aside :focus-visible,.mbar :focus-visible{outline-color:#fff}
 .logo{display:block;text-decoration:none;font-weight:800;font-size:28px;line-height:1;letter-spacing:-.02em;padding:2px 10px 20px;border-bottom:1px solid rgba(255,255,255,.16)}
@@ -43,7 +43,7 @@ nav .gap{height:10px}
 .cls{display:flex;gap:6px}
 .cls a{min-height:36px;min-width:40px;justify-content:center;padding:0 8px;border-radius:10px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.06);color:#e2eef7;font-weight:700;font-size:13px}
 .cls a:hover{border-color:rgba(255,255,255,.48);background:rgba(255,255,255,.14)}
-.cls a[aria-current=page]{background:#e8f0f4;border-color:transparent;color:#244c6c;box-shadow:0 6px 16px -8px rgba(20,35,47,.55)}
+.cls a[aria-current=page]{background:#e8f0f4;border-color:transparent;color:#16233f;box-shadow:0 6px 16px -8px rgba(20,35,47,.55)}
 nav a.tlink{margin-top:auto;justify-content:space-between;min-height:46px;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.07);color:#fff;font-weight:600}
 nav a.tlink::before{display:none}
 nav a.tlink::after{content:"→";color:#bcd9ee;font-weight:800}
@@ -140,10 +140,12 @@ textarea{min-height:140px;resize:vertical;line-height:1.7}
 .qbody textarea{min-height:110px}
 @media(max-width:860px){
  .app{grid-template-columns:minmax(0,1fr)}
- .mbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;background:rgba(38,77,110,.97);border-bottom:1px solid #1d3f5e;color:#fff;padding:8px max(4vw,16px)}
+ .mbar{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:11;background:rgba(22,35,62,.97);border-bottom:1px solid #0d1730;color:#fff;padding:8px max(4vw,16px)}
  .mbar .logo{margin:0;padding:0;border:0;font-size:20px}.mbar .logo small{font-size:11px;letter-spacing:.3em;margin-top:4px}
  .mbar button{all:unset;cursor:pointer;min-height:44px;padding:0 14px;font-weight:700;font-size:14px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);border-radius:12px}
- aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:10;transform:translateX(-100%);transition:transform .25s cubic-bezier(.22,.8,.3,1)}
+ .mbar button[aria-expanded=true]{background:#fff;color:#16233f;border-color:#fff}
+ aside .logo{display:none}
+ aside{position:fixed;inset:0 auto 0 0;padding-top:76px;width:min(300px,86vw);z-index:10;transform:translateX(-100%);transition:transform .25s cubic-bezier(.22,.8,.3,1)}
  aside.open{transform:none;box-shadow:0 0 0 100vmax rgba(47,67,83,.45)}
  .hero{min-height:260px;padding:40px 18px;border-radius:22px;margin-bottom:16px}
  .title{font-size:clamp(42px,13.5vw,62px)}
